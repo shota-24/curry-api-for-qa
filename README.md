@@ -78,7 +78,7 @@ GET http://localhost:8080/users/1/orders
 ```
 
 #### **テストツール**
-- **Postman** または **curl** コマンド
+- **Postman** と **curl** コマンド（両方で実施してください）
 - **Base64エンコーダー**（認証用）
 
 #### **実施手順例**
