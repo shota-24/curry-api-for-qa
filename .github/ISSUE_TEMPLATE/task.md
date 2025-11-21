@@ -2,8 +2,9 @@
 name: タスク
 about: 目的を達成するために必要なタスクを作成してください.
 title: "[task] "
-labels: task
-assignees: ""
+labels: ''
+assignees: ''
+
 ---
 
 ## 説明（必須）
