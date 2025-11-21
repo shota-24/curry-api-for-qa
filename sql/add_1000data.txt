@@ -1,0 +1,62 @@
+-- =====================================
+-- 大量注文データ追加（1000件）ユーザーID=4
+-- =====================================
+DO $$
+DECLARE
+    target_user_id INTEGER := 4;
+    new_order_id orders.id%TYPE;
+    new_order_item_id order_items.id%TYPE;
+    i INTEGER;
+BEGIN
+    FOR i IN 1..1000 LOOP
+        -- 注文を作成（合計金額はランダム）
+        INSERT INTO orders (
+            user_id,
+            status,
+            total_price,
+            order_date,
+            destination_name,
+            destination_email,
+            destination_zipcode,
+            destination_address,
+            destination_tel,
+            delivery_time,
+            payment_method
+        )
+        VALUES (
+            target_user_id,
+            1,
+            FLOOR(RANDOM() * 5000 + 1000),
+            NOW(),
+            '大量注文ユーザー',
+            'bulkuser@example.com',
+            '999-9999',
+            'テスト住所',
+            '03-9999-9999',
+            NOW() + (i || ' minutes')::interval,
+            1
+        )
+        RETURNING id INTO new_order_id;
+
+        -- 注文商品を作成（item_idはランダム、サイズはM/L、価格もランダム）
+        INSERT INTO order_items (item_id, order_id, quantity, size, price)
+        VALUES (
+            FLOOR(RANDOM() * 20 + 1),
+            new_order_id,
+            1,
+            CASE WHEN RANDOM() > 0.5 THEN 'M' ELSE 'L' END,
+            FLOOR(RANDOM() * 3000 + 1000)
+        )
+        RETURNING id INTO new_order_item_id;
+
+        -- 注文トッピングを作成（50%の確率で追加）
+        IF RANDOM() > 0.5 THEN
+            INSERT INTO order_toppings (topping_id, order_item_id, price)
+            VALUES (
+                FLOOR(RANDOM() * 20 + 1),
+                new_order_item_id,
+                FLOOR(RANDOM() * 500 + 100)
+            );
+        END IF;
+    END LOOP;
+END $$;

@@ -1,0 +1,73 @@
+-- ランダムなユーザーを2名追加 (status, roleカラムを追加)
+INSERT INTO users(name, email, password, zipcode, address, telephone, status, role) VALUES('ランダムユーザー1', 'randomuser1@example.com', '$2a$10$Utoo6nr3XIFEh4xOZ9Zr1.n/PtEYBb8HhlLDDklaJwsj.T3uux4kq', '100-0001', '東京都千代田区ランダム1-1', '03-1111-1111', 0, 'ROLE_USER');
+INSERT INTO users(name, email, password, zipcode, address, telephone, status, role) VALUES('ランダムユーザー2', 'randomuser2@example.com', '$2a$10$Utoo6nr3XIFEh4xOZ9Zr1.n/PtEYBb8HhlLDDklaJwsj.T3uux4kq', '540-0002', '大阪府大阪市中央区ランダム2-2', '06-2222-2222', 0, 'ROLE_USER');
+
+--
+-- テスト注文データ
+--
+
+-- テストデータ: ユーザー1の注文 (商品1つ、トッピング1つ)
+DO $$
+DECLARE
+    user1_id users.id%TYPE;
+    order1_id orders.id%TYPE;
+    order_item1_id order_items.id%TYPE;
+BEGIN
+    -- ユーザーIDをメールアドレスから取得
+    SELECT id INTO user1_id FROM users WHERE email = 'randomuser1@example.com';
+
+    -- 注文を作成 (商品: カツカレー(M) 1490円, トッピング: オニオン 200円)
+    INSERT INTO orders (user_id, status, total_price, order_date, destination_name, destination_email, destination_zipcode, destination_address, destination_tel, delivery_time, payment_method)
+    VALUES (user1_id, 1, 1690, NOW(), 'ランダムユーザー1', 'randomuser1@example.com', '100-0001', '東京都千代田区ランダム1-1', '03-1111-1111', NOW() + INTERVAL '3 day', 1)
+    RETURNING id INTO order1_id;
+
+    -- 注文商品を作成 (priceカラムを追加)
+    INSERT INTO order_items (item_id, order_id, quantity, size, price)
+    VALUES (1, order1_id, 1, 'M', 1490)
+    RETURNING id INTO order_item1_id;
+
+    -- 注文トッピングを作成 (priceカラムを追加)
+    INSERT INTO order_toppings (topping_id, order_item_id, price)
+    VALUES (1, order_item1_id, 200);
+END $$;
+
+-- テストデータ: ユーザー2の注文 (2回の注文、それぞれ商品1つ、トッピング1つ)
+DO $$
+DECLARE
+    user2_id users.id%TYPE;
+    order2_id orders.id%TYPE;
+    order3_id orders.id%TYPE;
+    order_item2_id order_items.id%TYPE;
+    order_item3_id order_items.id%TYPE;
+BEGIN
+    -- ユーザーIDをメールアドレスから取得
+    SELECT id INTO user2_id FROM users WHERE email = 'randomuser2@example.com';
+
+    -- 注文2を作成 (商品: とんかつカレーラーメン(L) 2980円, トッピング: カマンベールチーズ 300円)
+    INSERT INTO orders (user_id, status, total_price, order_date, destination_name, destination_email, destination_zipcode, destination_address, destination_tel, delivery_time, payment_method)
+    VALUES (user2_id, 2, 3280, NOW(), 'ランダムユーザー2', 'randomuser2@example.com', '540-0002', '大阪府大阪市中央区ランダム2-2', '06-2222-2222', NOW() + INTERVAL '5 day', 2)
+    RETURNING id INTO order2_id;
+
+    -- 注文商品を作成 (priceカラムを追加)
+    INSERT INTO order_items (item_id, order_id, quantity, size, price)
+    VALUES (5, order2_id, 1, 'L', 2980)
+    RETURNING id INTO order_item2_id;
+
+    -- 注文トッピングを作成 (priceカラムを追加)
+    INSERT INTO order_toppings (topping_id, order_item_id, price)
+    VALUES (15, order_item2_id, 300);
+
+    -- 注文3を作成 (商品: 季節の野菜カレー(M) 2160円, トッピング: ブロッコリー 200円)
+    INSERT INTO orders (user_id, status, total_price, order_date, destination_name, destination_email, destination_zipcode, destination_address, destination_tel, delivery_time, payment_method)
+    VALUES (user2_id, 3, 2360, NOW(), 'ランダムユーザー2', 'randomuser2@example.com', '540-0002', '大阪府大阪市中央区ランダム2-2', '06-2222-2222', NOW() + INTERVAL '7 day', 1)
+    RETURNING id INTO order3_id;
+
+    -- 注文商品を作成 (priceカラムを追加)
+    INSERT INTO order_items (item_id, order_id, quantity, size, price)
+    VALUES (12, order3_id, 1, 'M', 2160)
+    RETURNING id INTO order_item3_id;
+
+    -- 注文トッピングを作成 (priceカラムを追加)
+    INSERT INTO order_toppings (topping_id, order_item_id, price)
+    VALUES (20, order_item3_id, 200);
+END $$;

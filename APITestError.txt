@@ -1,0 +1,22 @@
+:: =====================================
+:: No.4 Authorizationヘッダのフォーマット不正 → 400 Bad Request
+curl -X GET "http://localhost:8080/users/3/orders" -H "Authorization: BearerINVALIDTOKEN" -H "Content-Type: application/json" -i
+
+:: =====================================
+:: No.5 メールアドレス・パスワード不一致 → 401 Unauthorized
+curl -X GET "http://localhost:8080/users/3/orders" -H "Authorization: Basic cmFuZG9tdXNlcjFAZXhhbXBsZS5jb206V3JvbmdQYXNz" -H "Content-Type: application/json" -i
+
+:: =====================================
+:: No.6 ログインユーザーとuserId不一致 → 403 Forbidden
+:: ユーザー1(test@example.com)でログインし、userId=2(ランダムユーザー1)にアクセス
+curl -X GET "http://localhost:8080/users/2/orders" -H "Authorization: Basic dGVzdEBleGFtcGxlLmNvbTptb3JpbW9yaQ==" -H "Content-Type: application/json" -i
+
+:: =====================================
+:: No.7 該当ユーザーに注文履歴が存在しない → 404 Not Found
+:: ユーザー1(test@example.com)でログインし、userId=1で注文0件を確認curl -X GET "http://localhost:8080/users/2/orders" -H "Authorization: Basic dGVzdEBleGFtcGxlLmNvbTptb3JpbW9yaQ==" -H "Content-Type: application/json" -i
+curl -X GET "http://localhost:8080/users/1/orders" -H "Authorization: Basic dGVzdEBleGFtcGxlLmNvbTptb3JpbW9yaQ==" -H "Content-Type: application/json" -i
+
+:: =====================================
+:: No.8 サーバ内部エラー → 500 Internal Server Error
+:: DB停止状態で実施
+curl -X GET "http://localhost:8080/users/3/orders" -H "Authorization: Basic cmFuZG9tdXNlcjJAZXhhbXBsZS5jb206bW9yaW1vcml" -H "Content-Type: application/json" -i
